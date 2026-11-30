@@ -1,0 +1,19 @@
+# C and kernel module build products
+*.d
+*.o
+*.ko
+*.mod
+*.mod.c
+.*.cmd
+.tmp_versions/
+modules.order
+Module.symvers
+
+# Host tests, daemon tools and Core Audio plugin
+/build/
+/platform/macos/daemon/build/
+/platform/macos/plugin/us144_plugin_stub
+/platform/macos/plugin/haltest_bin
+/platform/macos/plugin/hal_driver/build/
+*.dSYM/
+.DS_Store
