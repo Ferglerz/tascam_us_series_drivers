@@ -82,6 +82,15 @@ if [ -f "$DAEMON_SRC" ]; then
 	install_path install_bin "$DAEMON_SRC" "$DAEMON_DST_BIN"
 	install_path install_plist "$_tmp_plist" "$PLIST_DST"
 	rm -f "$_tmp_plist"
+	# The daemon runs as _coreaudiod (see the plist), so it must be able to
+	# write its logs, including ones left root-owned by an earlier install.
+	if [ "$(id -u)" -eq 0 ]; then
+		for _log in /var/log/us144mkii-daemon.log /var/log/us144mkii-daemon.err; do
+			touch "$_log"
+			chown _coreaudiod:staff "$_log"
+			chmod 644 "$_log"
+		done
+	fi
 else
 	echo "error: $DAEMON_SRC still missing after build" >&2
 	exit 1

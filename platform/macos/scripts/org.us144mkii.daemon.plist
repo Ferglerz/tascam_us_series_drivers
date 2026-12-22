@@ -10,6 +10,13 @@
 		<string>--rate</string>
 		<string>48000</string>
 	</array>
+	<!-- Run without root. USB access needs no privileges; running as the Core
+	     Audio account with group staff creates the shared memory with the same
+	     owner, group and mode the root code path would set. -->
+	<key>UserName</key>
+	<string>_coreaudiod</string>
+	<key>GroupName</key>
+	<string>staff</string>
 	<key>RunAtLoad</key>
 	<true/>
 	<key>KeepAlive</key>
