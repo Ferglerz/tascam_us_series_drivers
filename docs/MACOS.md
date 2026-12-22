@@ -66,7 +66,9 @@ cable before normal use with instruments, particularly if your DAW echoes MIDI i
 - `/Library/LaunchAgents/org.us144mkii.midi.plist` runs the MIDI bridge at login.
 
 Daemon logs: `/var/log/us144mkii-daemon.err` and `/var/log/us144mkii-daemon.log`.
-The daemon reconnects after unplug/replug. A singleton lock prevents a second daemon
+The daemon reconnects after unplug/replug. On the US-122MKII, if audio stops arriving
+for 3 seconds of awake time while libusb still reports the device present (seen after
+system sleep), the daemon exits and launchd restarts it. A singleton lock prevents a second daemon
 from erasing live shared memory. The installed daemon creates the shared segment with
 mode 0660, owner `_coreaudiod`, and group `staff`, allowing Core Audio and local staff
 users' MIDI/tools to access it, including after boot and subsequent logins. Darwin

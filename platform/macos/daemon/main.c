@@ -421,6 +421,22 @@ int main(int argc, char **argv)
 				continue;
 			}
 
+			if (us144_usb_engine_stalled(eng)) {
+				/* The handle is dead (typically after system sleep) but libusb has not
+				 * said so, and its transfers may never complete, so closing it in-process
+				 * is unsafe. Exit instead: launchd (KeepAlive) starts a fresh daemon,
+				 * which waits for the device and reattaches to shared memory. */
+				fprintf(stderr, "us144mkii: no audio from device for %d s (USB connection lost, "
+					"e.g. after sleep); exiting so launchd restarts the daemon\n",
+					US144_USB_STALL_SECONDS);
+				if (us144_shm_header_ok(shm))
+					us144_shm_and_flags(&shm->flags,
+						~(US144_SHM_FLAG_PRESENT | US144_SHM_FLAG_RUNNING |
+						  US144_SHM_FLAG_PLL_LOCKED));
+				fflush(stderr);
+				_exit(75); /* EX_TEMPFAIL */
+			}
+
 			if (!us144_usb_engine_device_present(eng)) {
 				if (exit_when_absent) {
 					fprintf(stderr, "device absent, exiting\n");

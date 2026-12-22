@@ -20,7 +20,13 @@
 static uint64_t monotonic_ns(void)
 {
     struct timespec t;
+#ifdef CLOCK_UPTIME_RAW
+    /* Pauses during system sleep, so the stall watchdog counts awake time only
+     * and a device that resumes by itself after wake is not restarted. */
+    clock_gettime(CLOCK_UPTIME_RAW, &t);
+#else
     clock_gettime(CLOCK_MONOTONIC, &t);
+#endif
     return (uint64_t)t.tv_sec * 1000000000ULL + t.tv_nsec;
 }
 
@@ -546,6 +552,7 @@ void us122_engine_stop_streams(struct us144_usb_engine *eng)
 	eng->capture_running = 0;
 	eng->us122_capture_armed = 0;
 	eng->us122_pump_ok = 0;
+	eng->us122_expect_since_ns = 0;
 	us122_cancel_all(eng);
 }
 
@@ -574,8 +581,11 @@ void us122_engine_service(struct us144_usb_engine *eng)
 	if (!us144_should_run_out_urbs(&eng->streams)) {
 		if (eng->out_running || eng->capture_running)
 			us122_engine_stop_streams(eng);
+		eng->us122_expect_since_ns = 0;
 		return;
 	}
+	if (!eng->us122_expect_since_ns)
+		eng->us122_expect_since_ns = monotonic_ns();
 
 	if (!eng->out_running) {
 		if (eng->us122_start_backoff > 0) {
@@ -589,4 +599,15 @@ void us122_engine_service(struct us144_usb_engine *eng)
 
 	if (!eng->capture_running && !eng->us122_capture_armed)
 		(void)us122_submit_capture_urbs(eng);
+}
+
+int us122_engine_stalled(const struct us144_usb_engine *eng, uint64_t limit_ns)
+{
+	uint64_t ref;
+
+	if (!eng || !eng->opened || eng->device_gone || !eng->us122_expect_since_ns)
+		return 0;
+	ref = eng->us122_last_capture_ns > eng->us122_expect_since_ns ?
+		eng->us122_last_capture_ns : eng->us122_expect_since_ns;
+	return monotonic_ns() - ref > limit_ns;
 }

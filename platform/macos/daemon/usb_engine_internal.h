@@ -61,6 +61,7 @@ struct us144_usb_engine {
     /* US-122 MKII */
 	us122_packet_clock us122_clock;
     uint64_t us122_last_capture_ns;
+    uint64_t us122_expect_since_ns; /* when streams were last wanted; 0 = not wanted */
 	unsigned int us122_iso_in_bytes;
 	unsigned int us122_iso_out_bytes;
 	unsigned int us122_pump_ok;
@@ -97,6 +98,7 @@ void us122_engine_free_transfers(struct us144_usb_engine *eng);
 int us122_engine_start_streams(struct us144_usb_engine *eng);
 void us122_engine_stop_streams(struct us144_usb_engine *eng);
 void us122_engine_service(struct us144_usb_engine *eng);
+int us122_engine_stalled(const struct us144_usb_engine *eng, uint64_t limit_ns);
 
 int us144_midi_usb_init(struct us144_usb_engine *eng);
 void us144_midi_usb_service(struct us144_usb_engine *eng);
