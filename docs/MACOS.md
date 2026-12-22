@@ -67,7 +67,9 @@ cable before normal use with instruments, particularly if your DAW echoes MIDI i
 
 Daemon logs: `/var/log/us144mkii-daemon.err` and `/var/log/us144mkii-daemon.log`.
 The daemon reconnects after unplug/replug. A singleton lock prevents a second daemon
-from erasing live shared memory. The installed daemon creates the shared segment with
+from erasing live shared memory. The installed daemon runs without root, as the
+`_coreaudiod` account with group `staff` (set in its launchd plist); USB access needs
+no privileges. It creates the shared segment with
 mode 0660, owner `_coreaudiod`, and group `staff`, allowing Core Audio and local staff
 users' MIDI/tools to access it, including after boot and subsequent logins. Darwin
 does not support `fchmod`/`fchown` on POSIX shared memory, so these attributes are set
@@ -87,7 +89,7 @@ make -C platform/macos/plugin hal-driver
 
 Stop the installed daemon before running a development instance. A foreground daemon
 running as your user supports direct capture and MIDI tests; the system HAL requires
-shared-memory ownership set by the installed root daemon.
+shared-memory ownership set by the installed daemon.
 
 `us144midiloopback` is the direct shared-memory/USB MIDI diagnostic. Stop the MIDI bridge
 before using it because both otherwise consume the same MIDI-input queue.
