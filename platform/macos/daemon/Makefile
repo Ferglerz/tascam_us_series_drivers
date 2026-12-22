@@ -5,7 +5,18 @@ CFLAGS ?= -O2 -Wall -Wextra -std=c11
 CFLAGS += -D_DEFAULT_SOURCE
 CFLAGS += -I$(REPO)/core/include -I$(REPO)/platform/macos/shared -I$(REPO)/platform/macos/daemon
 LIBUSB_CFLAGS := $(shell pkg-config --cflags libusb-1.0 2>/dev/null)
+# Link libusb statically on macOS. The daemon runs as a system service, and the
+# Homebrew dylib lives in a user-writable prefix: loading it at runtime would let
+# any process running as that user inject code into the service.
+ifeq ($(shell uname -s),Darwin)
+LIBUSB_A := $(shell pkg-config --variable=libdir libusb-1.0 2>/dev/null)/libusb-1.0.a
+ifeq ($(wildcard $(LIBUSB_A)),)
+$(error static libusb not found at $(LIBUSB_A); run: brew install libusb pkg-config)
+endif
+LIBUSB_LIBS := $(LIBUSB_A) -framework IOKit -framework CoreFoundation -framework Security
+else
 LIBUSB_LIBS := $(shell pkg-config --libs libusb-1.0 2>/dev/null)
+endif
 CFLAGS += $(LIBUSB_CFLAGS)
 LDFLAGS += $(LIBUSB_LIBS) -lm -pthread
 
