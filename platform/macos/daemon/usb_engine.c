@@ -951,6 +951,13 @@ int us144_usb_engine_device_present(const us144_usb_engine *eng)
 	       us144_usb_pid_supported(desc.idProduct);
 }
 
+int us144_usb_engine_stalled(const us144_usb_engine *eng)
+{
+	if (!eng || eng->model != US144_ENGINE_US122)
+		return 0;
+	return us122_engine_stalled(eng, (uint64_t)US144_USB_STALL_SECONDS * 1000000000ULL);
+}
+
 uint16_t us144_usb_engine_product_id(const us144_usb_engine *eng)
 {
 	if (!eng)

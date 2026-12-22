@@ -40,6 +40,11 @@ void us144_usb_engine_streams_acquire(us144_usb_engine *eng);
 void us144_usb_engine_streams_release(us144_usb_engine *eng);
 float us144_usb_engine_capture_rms(const us144_usb_engine *eng, unsigned int channel);
 int us144_usb_engine_device_present(const us144_usb_engine *eng);
+/* Non-zero when streams should be running but no audio has arrived for
+ * US144_USB_STALL_SECONDS of awake time: the USB connection is dead, e.g.
+ * after system sleep, even though libusb has not reported the device gone. */
+#define US144_USB_STALL_SECONDS 3
+int us144_usb_engine_stalled(const us144_usb_engine *eng);
 uint16_t us144_usb_engine_product_id(const us144_usb_engine *eng);
 uint8_t us144_usb_engine_bus(const us144_usb_engine *eng);
 uint8_t us144_usb_engine_address(const us144_usb_engine *eng);
